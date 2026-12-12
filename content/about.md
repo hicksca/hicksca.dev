@@ -1,7 +1,7 @@
 # about
 
-### Bluesky 
-[@hicksca.dev](https://bsky.app/profile/hicksca.dev)
+### Twitter (X) 
+[@hicskca_dev](https://x.com/hicksca_dev)
 
 ### Code
 [hicksca](https://github.com/hicksca)
