@@ -22,7 +22,7 @@ steps:
         exit 1
       fi
       mkdir -p ~/.config/hut
-      printf 'instance "sr.ht" {\n  access-token "%s"\n}\n' "$SRHT_TOKEN" > ~/.config/hut/config
+      printf 'instance "sr.ht" {\n  origin "sr.ht"\n  access-token "%s"\n}\n' "$SRHT_TOKEN" > ~/.config/hut/config
       chmod 600 ~/.config/hut/config
 
   - name: Build and publish
