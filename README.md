@@ -6,7 +6,7 @@ This repository contains a simple static site generator for hicksca.dev, built u
 
 ```shell
 .
-├── .github/
+├── .tangled/
 │   └── workflows/
 │       └── publish.yml
 ├── assets/
@@ -84,16 +84,24 @@ Site is hosted on [srht.site](https://srht.site/) and published with [hut](https
    ```shell
    PUBLISH=0 ./publish.sh
    ```
+   Or build with `nix-build` directly instead of Docker (needs Nix on the host):
+   ```shell
+   BUILDER=nix ./publish.sh
+   ```
 
-`publish.sh` builds the image, pulls the generated site out of the container as `site.tar.gz`, checks it has an `index.html`, then runs `hut pages publish`. `DOMAIN` and `IMAGE` can be overridden the same way as `PUBLISH`.
+`publish.sh` builds the image, pulls the generated site out of the container as `site.tar.gz`, checks it has an `index.html`, then runs `hut pages publish`. With `BUILDER=nix` it skips Docker and tars the output of `nix-build -A site` instead. `DOMAIN` and `IMAGE` can be overridden the same way as `PUBLISH`.
 
 ## Pipeline
 
-Pushing to `main` runs `.github/workflows/publish.yml` on GitHub Actions, which installs hut and runs `publish.sh`. It can also be started by hand from the Actions tab (Run workflow).
+The repo lives on [Tangled](https://tangled.org/hicksca.dev/hicksca.dev), GitHub is a mirror.
 
-- Needs a repo secret `SRHT_TOKEN` (Settings > Secrets and variables > Actions) holding a sr.ht token with the `pages.sr.ht/PAGES:RW` grant
+Pushing to `main` runs `.tangled/workflows/publish.yml` on a Tangled spindle, which installs hut and runs `publish.sh` with `BUILDER=nix` in a NixOS microVM. It can also be started by hand from the Pipelines tab.
+
+- Needs a spindle picked for the repo (Settings > Pipelines > Spindle)
+- Needs a repo secret `SRHT_TOKEN` (Settings > Pipelines > Secrets) holding a sr.ht token with the `pages.sr.ht/PAGES:RW` grant
 - Use a separate token from the local `hut init` one so either can be revoked on its own
 - sr.ht tokens expire, if publishing starts failing on auth swap in a new token
+- `git push -o skip-ci` pushes without starting a run
 
 ## To-Do
 
@@ -101,6 +109,7 @@ Pushing to `main` runs `.github/workflows/publish.yml` on GitHub Actions, which 
 - Implement basic automated testing/linting
 - ~Wrap build + publish into a `publish.sh`~
 - ~Publish on push to `main` with GitHub Actions~
+- ~Move the pipeline from GitHub Actions to Tangled~
   
 
 (more stuff to come as I think about it ...)

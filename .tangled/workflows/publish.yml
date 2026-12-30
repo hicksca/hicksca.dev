@@ -1,0 +1,29 @@
+# Build the site with Nix and publish it to srht.site.
+# Needs a repo secret SRHT_TOKEN (Settings > Pipelines > Secrets).
+when:
+  - event: ["push", "manual"]
+    branch: ["main"]
+
+engine: microvm
+image: nixos
+
+dependencies:
+  - hut
+
+environment:
+  # Build with nix-build directly, the microVM already has Nix so no Docker needed.
+  BUILDER: "nix"
+
+steps:
+  - name: Configure hut
+    command: |
+      if [ -z "${SRHT_TOKEN:-}" ]; then
+        echo "SRHT_TOKEN is not set, add it under Settings > Pipelines > Secrets" >&2
+        exit 1
+      fi
+      mkdir -p ~/.config/hut
+      printf 'instance "sr.ht" {\n  access-token "%s"\n}\n' "$SRHT_TOKEN" > ~/.config/hut/config
+      chmod 600 ~/.config/hut/config
+
+  - name: Build and publish
+    command: ./publish.sh

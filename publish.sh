@@ -1,17 +1,31 @@
 #!/usr/bin/env bash
-# Build the site in the Nix container and publish it to srht.site.
-# Usage: ./publish.sh            build + publish
-#        PUBLISH=0 ./publish.sh  build site.tar.gz only
+# Build the site and publish it to srht.site.
+# Usage: ./publish.sh              build in the Nix container + publish
+#        PUBLISH=0 ./publish.sh    build site.tar.gz only
+#        BUILDER=nix ./publish.sh  build with nix-build instead of Docker
 set -euo pipefail
 
 DOMAIN="${DOMAIN:-hicksca.dev}"
 IMAGE="${IMAGE:-hicksca.dev}"
 PUBLISH="${PUBLISH:-1}"
+BUILDER="${BUILDER:-docker}"
 
 cd "$(dirname "$0")"
 
-docker build -t "$IMAGE" .
-docker run --rm --entrypoint tar "$IMAGE" -C /app/www/ --mode=u+w -czf - . > site.tar.gz
+case "$BUILDER" in
+  docker)
+    docker build -t "$IMAGE" .
+    docker run --rm --entrypoint tar "$IMAGE" -C /app/www/ --mode=u+w -czf - . > site.tar.gz
+    ;;
+  nix)
+    site="$(nix-build -A site --no-out-link)"
+    tar -C "$site" --mode=u+w -czf site.tar.gz .
+    ;;
+  *)
+    echo "unknown BUILDER=$BUILDER, expected docker or nix" >&2
+    exit 1
+    ;;
+esac
 
 if ! tar -tzf site.tar.gz | grep -qx './index.html'; then
   echo "site.tar.gz has no index.html, not publishing" >&2
